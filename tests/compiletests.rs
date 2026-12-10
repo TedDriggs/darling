@@ -1,13 +1,13 @@
 #![cfg(compiletests)]
 
-#[rustversion::stable(1.88)]
+#[rustversion::stable(1.71)]
 #[test]
 fn compile_test() {
     let t = trybuild::TestCases::new();
     t.compile_fail("tests/compile-fail/*.rs");
 }
 
-#[rustversion::not(stable(1.88))]
+#[rustversion::not(stable(1.71))]
 #[test]
 fn wrong_rustc_version() {
     panic!(
