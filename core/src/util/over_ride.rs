@@ -34,9 +34,10 @@ use self::Override::*;
 ///
 /// The `word` format (with no associated value), would produce `Override::Inherit`, while a list
 /// or value format would produce `Override::Explicit`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub enum Override<T> {
     /// Inherit the eventual value from an external source.
+    #[default]
     Inherit,
 
     /// Explicitly set the value.
@@ -110,11 +111,6 @@ impl<T: Default> Override<T> {
     }
 }
 
-impl<T> Default for Override<T> {
-    fn default() -> Self {
-        Inherit
-    }
-}
 
 impl<T> From<Option<T>> for Override<T> {
     fn from(v: Option<T>) -> Self {

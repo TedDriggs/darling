@@ -12,8 +12,9 @@ use darling::{Error, FromDeriveInput, FromMeta};
 use syn::parse_quote;
 
 /// A playback volume.
-#[derive(Debug, FromMeta, PartialEq, Eq)]
+#[derive(Debug, Default, FromMeta, PartialEq, Eq)]
 enum Volume {
+    #[default]
     Normal,
     #[darling(word)]
     Low,
@@ -22,11 +23,6 @@ enum Volume {
     Decibels(u8),
 }
 
-impl Default for Volume {
-    fn default() -> Self {
-        Volume::Normal
-    }
-}
 
 #[derive(Debug, FromDeriveInput)]
 #[darling(attributes(play))]

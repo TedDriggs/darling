@@ -1,18 +1,14 @@
 use darling::{FromDeriveInput, FromMeta};
 use syn::parse_quote;
 
-#[derive(Debug, FromMeta, PartialEq, Eq)]
+#[derive(Debug, Default, FromMeta, PartialEq, Eq)]
 enum Dolor {
+    #[default]
     Sit,
     #[darling(word)]
     Amet,
 }
 
-impl Default for Dolor {
-    fn default() -> Self {
-        Dolor::Sit
-    }
-}
 
 #[derive(FromDeriveInput)]
 #[darling(attributes(hello))]

@@ -11,19 +11,15 @@ use syn::parse_str;
 
 /// A speaking volume. Deriving `FromMeta` will cause this to be usable
 /// as a string value for a meta-item key.
-#[derive(Debug, Clone, Copy, FromMeta)]
+#[derive(Debug, Default, Clone, Copy, FromMeta)]
 #[darling(default)]
 enum Volume {
+    #[default]
     Normal,
     Whisper,
     Shout,
 }
 
-impl Default for Volume {
-    fn default() -> Self {
-        Volume::Normal
-    }
-}
 
 /// Support parsing from a full derive input. Unlike FromMeta, this isn't
 /// composable; each darling-dependent crate should have its own struct to handle
