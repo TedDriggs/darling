@@ -12,7 +12,7 @@ error[E0277]: the trait bound `NotImplFm: FromMeta` is not satisfied
             BTreeMap<proc_macro2::Ident, V>
             Callable
             ExprArray
-            ExprPath
+            ExprAssign
           and $N others
 
 error[E0277]: the trait bound `NotImplFm: FromMeta` is not satisfied
@@ -29,5 +29,5 @@ error[E0277]: the trait bound `NotImplFm: FromMeta` is not satisfied
              BTreeMap<proc_macro2::Ident, V>
              Callable
              ExprArray
-             ExprPath
+             ExprAssign
            and $N others

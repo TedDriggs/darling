@@ -534,8 +534,42 @@ macro_rules! from_syn_expr_type {
 }
 
 from_syn_expr_type!(syn::ExprArray, Array);
+from_syn_expr_type!(syn::ExprAssign, Assign);
+from_syn_expr_type!(syn::ExprAsync, Async);
+from_syn_expr_type!(syn::ExprAwait, Await);
+from_syn_expr_type!(syn::ExprBinary, Binary);
+from_syn_expr_type!(syn::ExprBlock, Block);
+from_syn_expr_type!(syn::ExprBreak, Break);
+from_syn_expr_type!(syn::ExprCall, Call);
+from_syn_expr_type!(syn::ExprCast, Cast);
+from_syn_expr_type!(syn::ExprClosure, Closure);
+from_syn_expr_type!(syn::ExprConst, Const);
+from_syn_expr_type!(syn::ExprContinue, Continue);
+from_syn_expr_type!(syn::ExprField, Field);
+from_syn_expr_type!(syn::ExprForLoop, ForLoop);
+from_syn_expr_type!(syn::ExprIf, If);
+from_syn_expr_type!(syn::ExprIndex, Index);
+from_syn_expr_type!(syn::ExprInfer, Infer);
+from_syn_expr_type!(syn::ExprLet, Let);
+from_syn_expr_type!(syn::ExprLoop, Loop);
+from_syn_expr_type!(syn::ExprMacro, Macro);
+from_syn_expr_type!(syn::ExprMatch, Match);
+from_syn_expr_type!(syn::ExprMethodCall, MethodCall);
+from_syn_expr_type!(syn::ExprParen, Paren);
 from_syn_expr_type!(syn::ExprPath, Path);
 from_syn_expr_type!(syn::ExprRange, Range);
+from_syn_expr_type!(syn::ExprRawAddr, RawAddr);
+from_syn_expr_type!(syn::ExprReference, Reference);
+from_syn_expr_type!(syn::ExprRepeat, Repeat);
+from_syn_expr_type!(syn::ExprReturn, Return);
+from_syn_expr_type!(syn::ExprStruct, Struct);
+from_syn_expr_type!(syn::ExprTry, Try);
+from_syn_expr_type!(syn::ExprTryBlock, TryBlock);
+from_syn_expr_type!(syn::ExprTuple, Tuple);
+from_syn_expr_type!(syn::ExprUnary, Unary);
+from_syn_expr_type!(syn::ExprUnsafe, Unsafe);
+from_syn_expr_type!(syn::ExprWhile, While);
+from_syn_expr_type!(syn::ExprYield, Yield);
 
 /// Adapter from `syn::parse::Parse` to `FromMeta` for items that cannot
 /// be expressed in a [`syn::MetaNameValue`].
@@ -1617,7 +1651,276 @@ mod tests {
     #[test]
     fn test_expr_array() {
         fm::<syn::ExprArray>(quote!(ignore = "[0x1, 0x2]"));
+        fm::<syn::ExprArray>(quote!(ignore = [0x1, 0x2]));
         fm::<syn::ExprArray>(quote!(ignore = "[\"Hello World\", \"Test Array\"]"));
+        fm::<syn::ExprArray>(quote!(ignore = ["Hello World", "Test Array"]));
+    }
+
+    #[test]
+    fn test_expr_assign() {
+        fm::<syn::ExprAssign>(quote!(ignore = "a = compute()"));
+        fm::<syn::ExprAssign>(quote!(ignore = a = compute()));
+    }
+
+    #[test]
+    fn test_expr_async() {
+        fm::<syn::ExprAsync>(quote!(ignore = "async { x }"));
+        fm::<syn::ExprAsync>(quote!(ignore = async { x }));
+    }
+
+    #[test]
+    fn test_expr_await() {
+        fm::<syn::ExprAwait>(quote!(ignore = "fut.await"));
+        fm::<syn::ExprAwait>(quote!(ignore = fut.await));
+    }
+
+    #[test]
+    fn test_expr_binary() {
+        fm::<syn::ExprBinary>(quote!(ignore = "a + b"));
+        fm::<syn::ExprBinary>(quote!(ignore = a + b));
+        fm::<syn::ExprBinary>(quote!(ignore = "a += b"));
+        fm::<syn::ExprBinary>(quote!(ignore = a += b));
+    }
+
+    #[test]
+    fn test_expr_block() {
+        fm::<syn::ExprBlock>(quote!(ignore = "{ x }"));
+        fm::<syn::ExprBlock>(quote!(ignore = { x }));
+    }
+
+    #[test]
+    fn test_expr_break() {
+        fm::<syn::ExprBreak>(quote!(ignore = "break"));
+        fm::<syn::ExprBreak>(quote!(ignore = break));
+        fm::<syn::ExprBreak>(quote!(ignore = "break 'a"));
+        fm::<syn::ExprBreak>(quote!(ignore = break 'a));
+        fm::<syn::ExprBreak>(quote!(ignore = "break x"));
+        fm::<syn::ExprBreak>(quote!(ignore = break x));
+        fm::<syn::ExprBreak>(quote!(ignore = "break 'a x"));
+        fm::<syn::ExprBreak>(quote!(ignore = break 'a x));
+    }
+
+    #[test]
+    fn test_expr_call() {
+        fm::<syn::ExprCall>(quote!(ignore = "invoke(a, b)"));
+        fm::<syn::ExprCall>(quote!(ignore = invoke(a, b)));
+    }
+
+    #[test]
+    fn test_expr_cast() {
+        fm::<syn::ExprCast>(quote!(ignore = "foo as f64"));
+        fm::<syn::ExprCast>(quote!(ignore = foo as f64));
+    }
+
+    #[test]
+    fn test_expr_closure() {
+        fm::<syn::ExprClosure>(quote!(ignore = "|a, b| a + b"));
+        fm::<syn::ExprClosure>(quote!(ignore = |a, b| a + b));
+    }
+
+    #[test]
+    fn test_expr_const() {
+        fm::<syn::ExprConst>(quote!(ignore = "const { x }"));
+        fm::<syn::ExprConst>(quote!(ignore = const { x }));
+    }
+
+    #[test]
+    fn test_expr_continue() {
+        fm::<syn::ExprContinue>(quote!(ignore = "continue"));
+        fm::<syn::ExprContinue>(quote!(ignore = continue));
+        fm::<syn::ExprContinue>(quote!(ignore = "continue 'a"));
+        fm::<syn::ExprContinue>(quote!(ignore = continue 'a));
+    }
+
+    #[test]
+    fn test_expr_field() {
+        fm::<syn::ExprField>(quote!(ignore = "obj.k"));
+        fm::<syn::ExprField>(quote!(ignore = obj.k));
+        fm::<syn::ExprField>(quote!(ignore = "obj.0"));
+        fm::<syn::ExprField>(quote!(ignore = obj.0));
+    }
+
+    #[test]
+    fn test_expr_for_loop() {
+        fm::<syn::ExprForLoop>(quote!(ignore = "for pat in expr { x }"));
+        fm::<syn::ExprForLoop>(quote!(
+            ignore = for pat in expr {
+                x
+            }
+        ));
+    }
+
+    #[test]
+    fn test_expr_if() {
+        fm::<syn::ExprIf>(quote!(ignore = "if expr { x } else { y }"));
+        fm::<syn::ExprIf>(quote!(ignore = if expr { x } else { y }));
+    }
+
+    #[test]
+    fn test_expr_index() {
+        fm::<syn::ExprIndex>(quote!(ignore = "vector[2]"));
+        fm::<syn::ExprIndex>(quote!(ignore = vector[2]));
+    }
+
+    #[test]
+    fn test_expr_infer() {
+        fm::<syn::ExprInfer>(quote!(ignore = "_"));
+        fm::<syn::ExprInfer>(quote!(ignore = _));
+    }
+
+    #[test]
+    fn test_expr_let() {
+        fm::<syn::ExprLet>(quote!(ignore = "let Some(x) = opt"));
+        fm::<syn::ExprLet>(quote!(ignore = let Some(x) = opt));
+    }
+
+    #[test]
+    fn test_expr_loop() {
+        fm::<syn::ExprLoop>(quote!(ignore = "loop { x }"));
+        fm::<syn::ExprLoop>(quote!(
+            ignore = loop {
+                x
+            }
+        ));
+    }
+
+    #[test]
+    fn test_expr_macro() {
+        fm::<syn::ExprMacro>(quote!(ignore = "format!(\"{}\", q)"));
+        fm::<syn::ExprMacro>(quote!(ignore = format!("{}", q)));
+    }
+
+    #[test]
+    fn test_expr_match() {
+        fm::<syn::ExprMatch>(quote!(ignore = "match n { Some(n) => {}, None => {} }"));
+        fm::<syn::ExprMatch>(quote!(
+            ignore = match n {
+                Some(n) => {}
+                None => {}
+            }
+        ));
+    }
+
+    #[test]
+    fn test_expr_method_call() {
+        fm::<syn::ExprMethodCall>(quote!(ignore = "x.foo::<T>(a, b)"));
+        fm::<syn::ExprMethodCall>(quote!(ignore = x.foo::<T>(a, b)));
+    }
+
+    #[test]
+    fn test_expr_paren() {
+        fm::<syn::ExprParen>(quote!(ignore = "(a + b)"));
+        fm::<syn::ExprParen>(quote!(ignore = (a + b)));
+    }
+
+    #[test]
+    fn test_expr_path() {
+        fm::<syn::ExprPath>(quote!(ignore = "std::mem::replace"));
+        fm::<syn::ExprPath>(quote!(ignore = std::mem::replace));
+        fm::<syn::ExprPath>(quote!(ignore = "x"));
+        fm::<syn::ExprPath>(quote!(ignore = x));
+        fm::<syn::ExprPath>(quote!(ignore = "example::<Test>"));
+        fm::<syn::ExprPath>(quote!(ignore = example::<Test>));
+    }
+
+    #[test]
+    fn test_expr_range() {
+        fm::<syn::ExprRange>(quote!(ignore = "1..2"));
+        fm::<syn::ExprRange>(quote!(ignore = 1..2));
+        fm::<syn::ExprRange>(quote!(ignore = "1.."));
+        fm::<syn::ExprRange>(quote!(ignore = 1..));
+        fm::<syn::ExprRange>(quote!(ignore = "..2"));
+        fm::<syn::ExprRange>(quote!(ignore = ..2));
+        fm::<syn::ExprRange>(quote!(ignore = "1..=2"));
+        fm::<syn::ExprRange>(quote!(ignore = 1..=2));
+        fm::<syn::ExprRange>(quote!(ignore = "..=2"));
+        fm::<syn::ExprRange>(quote!(ignore = ..=2));
+    }
+
+    #[test]
+    fn test_expr_raw_addr() {
+        fm::<syn::ExprRawAddr>(quote!(ignore = "&raw const place"));
+        fm::<syn::ExprRawAddr>(quote!(ignore = &raw const place));
+        fm::<syn::ExprRawAddr>(quote!(ignore = "&raw mut place"));
+        fm::<syn::ExprRawAddr>(quote!(ignore = &raw mut place));
+    }
+
+    #[test]
+    fn test_expr_reference() {
+        fm::<syn::ExprReference>(quote!(ignore = "&a"));
+        fm::<syn::ExprReference>(quote!(ignore = &a));
+        fm::<syn::ExprReference>(quote!(ignore = "&mut a"));
+        fm::<syn::ExprReference>(quote!(ignore = &mut a));
+    }
+
+    #[test]
+    fn test_expr_repeat() {
+        fm::<syn::ExprRepeat>(quote!(ignore = "[0u8; N]"));
+        fm::<syn::ExprRepeat>(quote!(ignore = [0u8; N]));
+    }
+
+    #[test]
+    fn test_expr_return() {
+        fm::<syn::ExprReturn>(quote!(ignore = "return"));
+        fm::<syn::ExprReturn>(quote!(ignore = return));
+        fm::<syn::ExprReturn>(quote!(ignore = "return x"));
+        fm::<syn::ExprReturn>(quote!(ignore = return x));
+    }
+
+    #[test]
+    fn test_expr_struct() {
+        fm::<syn::ExprStruct>(quote!(ignore = "Point { x: 1, y: 1 }"));
+        fm::<syn::ExprStruct>(quote!(ignore = Point { x: 1, y: 1 }));
+    }
+
+    #[test]
+    fn test_expr_try() {
+        fm::<syn::ExprTry>(quote!(ignore = "expr?"));
+        fm::<syn::ExprTry>(quote!(ignore = expr?));
+    }
+
+    #[test]
+    fn test_expr_try_block() {
+        fm::<syn::ExprTryBlock>(quote!(ignore = "try { x }"));
+        fm::<syn::ExprTryBlock>(quote!(ignore = try { x }));
+    }
+
+    #[test]
+    fn test_expr_tuple() {
+        fm::<syn::ExprTuple>(quote!(ignore = "(a, b, c, d)"));
+        fm::<syn::ExprTuple>(quote!(ignore = (a, b, c, d)));
+    }
+
+    #[test]
+    fn test_expr_unary() {
+        fm::<syn::ExprUnary>(quote!(ignore = "!x"));
+        fm::<syn::ExprUnary>(quote!(ignore = !x));
+        fm::<syn::ExprUnary>(quote!(ignore = "*x"));
+        fm::<syn::ExprUnary>(quote!(ignore = *x));
+        fm::<syn::ExprUnary>(quote!(ignore = "-x"));
+        fm::<syn::ExprUnary>(quote!(ignore = -x));
+    }
+
+    #[test]
+    fn test_expr_unsafe() {
+        fm::<syn::ExprUnsafe>(quote!(ignore = "unsafe { x }"));
+        fm::<syn::ExprUnsafe>(quote!(ignore = unsafe { x }));
+    }
+
+    #[test]
+    fn test_expr_while() {
+        fm::<syn::ExprWhile>(quote!(ignore = "while expr { x }"));
+        fm::<syn::ExprWhile>(quote!(
+            ignore = while expr {
+                x
+            }
+        ));
+    }
+
+    #[test]
+    fn test_expr_yield() {
+        fm::<syn::ExprYield>(quote!(ignore = "yield expr"));
+        fm::<syn::ExprYield>(quote!(ignore = yield expr));
     }
 
     #[test]
@@ -1637,20 +1940,6 @@ mod tests {
                 in_a_block
             }
         ));
-    }
-
-    #[test]
-    fn test_expr_path() {
-        fm::<syn::ExprPath>(quote!(ignore = "std::mem::replace"));
-        fm::<syn::ExprPath>(quote!(ignore = "x"));
-        fm::<syn::ExprPath>(quote!(ignore = "example::<Test>"));
-    }
-
-    #[test]
-    fn test_expr_path_without_quotes() {
-        fm::<syn::ExprPath>(quote!(ignore = std::mem::replace));
-        fm::<syn::ExprPath>(quote!(ignore = x));
-        fm::<syn::ExprPath>(quote!(ignore = example::<Test>));
     }
 
     #[test]
