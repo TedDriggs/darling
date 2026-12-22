@@ -143,6 +143,7 @@ impl ToTokens for FromMetaImpl<'_> {
                 };
 
                 let data_variants = variants.iter().map(Variant::as_data_match_arm);
+                let invalid_expr_variants = variants.iter().map(Variant::as_invalid_expr_match_arm);
 
                 quote!(
                     fn from_list(__outer: &[_darling::export::NestedMeta]) -> _darling::Result<Self> {
@@ -150,16 +151,23 @@ impl ToTokens for FromMetaImpl<'_> {
                         // match arm.
                         match __outer.len() {
                             0 => _darling::export::Err(_darling::Error::too_few_items(1)),
-                            1 => {
-                                if let _darling::export::NestedMeta::Meta(ref __nested) = __outer[0] {
+                            1 => match __outer[0] {
+                                _darling::export::NestedMeta::Meta(ref __nested) => {
                                     match _darling::util::path_to_string(__nested.path()).as_ref() {
                                         #(#data_variants)*
                                         __other => _darling::export::Err(_darling::Error::#unknown_variant_err.with_span(__nested))
                                     }
-                                } else {
+                                }
+                                _darling::export::NestedMeta::NameValueInvalidExpr(ref __inner) => {
+                                    match _darling::util::path_to_string(&__inner.path).as_ref() {
+                                        #(#invalid_expr_variants)*
+                                        __other => _darling::export::Err(_darling::Error::#unknown_variant_err.with_span(&__inner.path))
+                                    }
+                                }
+                                _darling::export::NestedMeta::Lit(_) => {
                                     _darling::export::Err(_darling::Error::unsupported_format("literal"))
                                 }
-                            }
+                            },
                             _ => _darling::export::Err(_darling::Error::too_many_items(1)),
                         }
                     }
