@@ -43,6 +43,10 @@ impl<'a> Variant<'a> {
     pub fn as_data_match_arm(&'a self) -> DataMatchArm<'a> {
         DataMatchArm(self)
     }
+
+    pub fn as_invalid_expr_match_arm(&'a self) -> InvalidExprMatchArm<'a> {
+        InvalidExprMatchArm(self)
+    }
 }
 
 impl UsesTypeParams for Variant<'_> {
@@ -188,6 +192,48 @@ impl ToTokens for DataMatchArm<'_> {
             ));
         } else {
             panic!("Match arms aren't supported for tuple variants yet");
+        }
+    }
+}
+
+/// Code generator for an enum variant matched by a name-value item whose right-hand side
+/// failed to parse as a `syn::Expr`, e.g. `vis = pub(crate)`.
+/// This is placed in generated `from_list` calls for the parent enum.
+/// Newtype and transparent variants pass the item to `FromMeta::from_invalid_expr`, as a
+/// struct field does; other variants emit an "unsupported format" error.
+pub struct InvalidExprMatchArm<'a>(&'a Variant<'a>);
+
+impl ToTokens for InvalidExprMatchArm<'_> {
+    fn to_tokens(&self, tokens: &mut TokenStream) {
+        let val: &Variant<'_> = self.0;
+
+        if val.skip {
+            return;
+        }
+
+        let name_in_attr = &val.name_in_attr;
+
+        if val.data.is_unit() {
+            tokens.append_all(quote!(
+                #name_in_attr => _darling::export::Err(_darling::Error::unsupported_format("non-path")),
+            ));
+        } else if let Some((member, _)) = super::extract_transparent(&val.data, val.transparent) {
+            let variant_ident = val.variant_ident;
+            let ty_ident = val.ty_ident;
+            tokens.append_all(quote!(
+                #name_in_attr => {
+                    _darling::export::Ok(
+                        #ty_ident::#variant_ident {
+                            #member: _darling::FromMeta::from_invalid_expr(__inner)
+                                .map_err(|e| e.at(#name_in_attr))?
+                        }
+                    )
+                }
+            ));
+        } else {
+            tokens.append_all(quote!(
+                #name_in_attr => _darling::export::Err(_darling::Error::unsupported_format("non-list")),
+            ));
         }
     }
 }
