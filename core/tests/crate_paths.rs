@@ -1,3 +1,5 @@
+#![cfg(crate_paths)]
+
 use std::{fs, path::Path};
 
 use proc_macro2::{Ident, Spacing, TokenStream, TokenTree};

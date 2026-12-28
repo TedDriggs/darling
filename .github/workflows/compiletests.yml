@@ -21,3 +21,7 @@ jobs:
               run: |
                   cargo build --verbose
                   cargo test --no-fail-fast --verbose --test compiletests -- --nocapture
+            - name: Check generated crate paths
+              env:
+                  RUSTFLAGS: "--cfg crate_paths"
+              run: cargo test -p darling_core --test crate_paths
