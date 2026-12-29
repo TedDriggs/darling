@@ -77,7 +77,7 @@ impl ToTokens for FromDeriveInputImpl<'_> {
             // Note: This whole call has to be spanned, since setting the span on the `with` alone is not
             // sufficient to get rustc to point to the `with` path or magic field type in case of an error.`
             quote_spanned! {with.span()=>
-                let #ident = __errors.handle(#with(&#input.generics));
+                let #ident = __errors.handle_in(|| #with(&#input.generics));
             }
         });
 
@@ -105,7 +105,7 @@ impl ToTokens for FromDeriveInputImpl<'_> {
             });
             quote! {
                 #supports
-                #let_binding __errors.handle(#check_shape(&#input.data).and_then(#read_data));
+                #let_binding __errors.handle_in(|| #check_shape(&#input.data).and_then(#read_data));
             }
         };
 

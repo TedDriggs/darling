@@ -826,14 +826,16 @@ impl Accumulator {
         self.handle(f())
     }
 
-    /// Handles a possible error.
+    /// Returns the `Ok` value as `Some`, or converts the error to [`Error`], collects it,
+    /// and returns `None`.
     ///
-    /// Returns a successful value as `Some`, or collects the error and returns `None`.
-    pub fn handle<T>(&mut self, result: Result<T>) -> Option<T> {
+    /// Pass the result directly, without `.map_err(Into::into)`. If the error type
+    /// would be ambiguous, use [`Self::handle_in`] or specify it with `darling::Result::Ok`.
+    pub fn handle<T>(&mut self, result: std::result::Result<T, impl Into<Error>>) -> Option<T> {
         match result {
             Ok(y) => Some(y),
             Err(e) => {
-                self.push(e);
+                self.push(e.into());
                 None
             }
         }
