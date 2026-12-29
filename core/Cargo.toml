@@ -25,3 +25,9 @@ strsim = { version = "0.11.1", optional = true }
 
 [dev-dependencies]
 serde_json = "1.0.140"
+
+[target.'cfg(crate_paths)'.dev-dependencies]
+proc-macro2 = { version = "1.0.86", features = ["span-locations"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(crate_paths)'] }
