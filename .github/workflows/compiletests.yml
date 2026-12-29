@@ -15,7 +15,7 @@ jobs:
             RUSTFLAGS: "--cfg compiletests"
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
             - uses: dtolnay/rust-toolchain@1.88
             - name: main crate
               run: |
