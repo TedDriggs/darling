@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+-  **BREAKING:** `Accumulator::handle` now accepts errors that implement `Into<darling::Error>`, including `syn::Error` [#252](https://github.com/TedDriggs/darling/issues/252).
+   Remove redundant `.map_err(Into::into)` calls. If Rust cannot infer the error type of a bare `Ok(value)`, use `darling::Result::Ok(value)`.
+
 ## v0.24.1 (August 20, 2026)
 
 -  Don't assume fields using `with` impl `FromMeta` [#433](https://github.com/TedDriggs/darling/issues/433)

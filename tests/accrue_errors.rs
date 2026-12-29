@@ -2,7 +2,7 @@
 //! These tests verify that multiple errors will be collected up from throughout
 //! the parsing process and returned correctly to the caller.
 
-use darling::{ast, FromDeriveInput, FromField, FromMeta};
+use darling::{ast, FromDeriveInput, FromField, FromMeta, FromVariant};
 use syn::parse_quote;
 
 #[derive(Debug, FromDeriveInput)]
@@ -102,4 +102,55 @@ fn error_in_newtype_variant() {
     assert_eq!(1, s_err.len());
     println!("{}", s_err);
     println!("{}", s_err.flatten());
+}
+
+#[test]
+fn handle_converts_syn_errors() {
+    let mut errors = darling::Error::accumulator();
+    let ident = errors.handle::<syn::Ident>(syn::parse_str("demo")).unwrap();
+    assert_eq!(ident, "demo");
+
+    let invalid = syn::parse_str::<syn::Ident>("123");
+    let message = invalid.as_ref().unwrap_err().to_string();
+    assert!(errors.handle(invalid).is_none());
+    assert!(errors
+        .handle(Err::<(), _>(darling::Error::custom("second")))
+        .is_none());
+
+    let collected = errors.into_inner();
+    assert_eq!(collected.len(), 2);
+    assert_eq!(collected[0].to_string(), message);
+    assert!(collected[0].has_span());
+    assert_eq!(collected[1].to_string(), "second");
+}
+
+// Like a bare Ok, this converter relies on the caller to infer the error type.
+fn discard<T, E>(_: T) -> Result<(), E> {
+    Ok(())
+}
+
+#[test]
+fn infer_forwarded_field_errors() {
+    #[derive(FromDeriveInput)]
+    #[darling(supports(any), forward_attrs)]
+    struct Input {
+        #[darling(with = discard)]
+        attrs: (),
+        #[darling(with = discard)]
+        generics: (),
+        #[darling(with = discard)]
+        data: (),
+    }
+
+    #[derive(FromVariant)]
+    struct Variant {
+        #[darling(with = discard)]
+        fields: (),
+    }
+
+    Input::from_derive_input(&parse_quote!(
+        struct Demo;
+    ))
+    .unwrap();
+    Variant::from_variant(&parse_quote!(Demo)).unwrap();
 }

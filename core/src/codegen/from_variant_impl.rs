@@ -85,7 +85,7 @@ impl ToTokens for FromVariantImpl<'_> {
             // The awkward `map` here is to work around the fact that `ShapeSet::check` returns `()`,
             // but we need to return the fields for further processing.
             quote! {
-                #let_binding __errors.handle(#supports(&#input.fields).map(|_| &#input.fields).and_then(#read_fields));
+                #let_binding __errors.handle_in(|| #supports(&#input.fields).map(|_| &#input.fields).and_then(#read_fields));
             }
         };
 
